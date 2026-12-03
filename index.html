@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Laporan Rekapitulasi Cuti Karyawan</title>
+    <title>Laporan & Pengajuan Cuti Karyawan</title>
     <style>
         *, *::before, *::after { box-sizing: border-box; }
         body { 
@@ -13,7 +13,7 @@
             margin: 0; 
             padding: 30px 20px; 
         }
-        .container { max-width: 900px; margin: 0 auto; }
+        .container { max-width: 920px; margin: 0 auto; }
         
         .header { 
             background-color: #1e293b; 
@@ -22,18 +22,8 @@
             border-radius: 12px 12px 0 0; 
             border-bottom: 4px solid #0ea5e9; 
         }
-        .header h1 { 
-            margin: 0; 
-            font-size: 20px; 
-            font-weight: 700;
-            letter-spacing: 0.5px;
-        }
-        .header-info { 
-            margin-top: 10px; 
-            font-size: 13.5px; 
-            color: #cbd5e1; 
-            line-height: 1.6;
-        }
+        .header h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: 0.5px; }
+        .header-info { margin-top: 10px; font-size: 13.5px; color: #cbd5e1; line-height: 1.6; }
         .header-info strong { color: #ffffff; }
 
         .card { 
@@ -44,7 +34,6 @@
             box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05); 
         }
 
-        /* Section Header dengan aksen garis biru */
         .section-header {
             display: flex;
             align-items: center;
@@ -52,7 +41,9 @@
             font-weight: 700;
             color: #0f172a;
             margin-bottom: 16px;
+            margin-top: 28px;
         }
+        .section-header:first-child { margin-top: 0; }
         .section-header::before {
             content: '';
             display: inline-block;
@@ -63,58 +54,66 @@
             border-radius: 2px;
         }
 
-        /* Summary Table Styling (Gambar 2) */
-        .summary-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 28px;
-            border: 1px solid #e2e8f0;
-        }
-        .summary-table td {
-            padding: 12px 16px;
-            border: 1px solid #e2e8f0;
-            font-size: 14px;
-        }
-        .summary-table td.label-cell {
+        /* Summary Table */
+        .summary-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; border: 1px solid #e2e8f0; }
+        .summary-table td { padding: 12px 16px; border: 1px solid #e2e8f0; font-size: 14px; }
+        .summary-table td.label-cell { background-color: #f8fafc; color: #334155; font-weight: 500; width: 25%; }
+        .summary-table td.value-cell { background-color: #ffffff; color: #0f172a; font-weight: 600; width: 25%; }
+        .highlight-blue { color: #0ea5e9 !important; font-weight: 700 !important; }
+        .badge-status { background-color: #e0f2fe; color: #0284c7; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 600; display: inline-block; }
+
+        /* Form Pengajuan Rencana Cuti */
+        .form-box {
             background-color: #f8fafc;
-            color: #334155;
-            font-weight: 500;
-            width: 25%;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
         }
-        .summary-table td.value-cell {
-            background-color: #ffffff;
-            color: #0f172a;
-            font-weight: 600;
-            width: 25%;
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr 2fr auto;
+            gap: 12px;
+            align-items: end;
         }
-        .highlight-blue {
-            color: #0ea5e9 !important;
-            font-weight: 700 !important;
+        @media (max-width: 768px) {
+            .form-grid { grid-template-columns: 1fr; }
         }
-        .badge-status {
-            background-color: #e0f2fe;
-            color: #0284c7;
-            padding: 4px 12px;
-            border-radius: 12px;
+        .form-group label {
+            display: block;
             font-size: 12px;
             font-weight: 600;
-            display: inline-block;
+            color: #475569;
+            margin-bottom: 6px;
         }
-
-        /* Sub Heading untuk Detail Table */
-        .sub-header {
-            font-size: 15px;
-            font-weight: 700;
-            color: #1e293b;
-            margin-bottom: 12px;
-        }
-
-        /* Detail Table Styling */
-        .detail-table {
+        .form-group input {
             width: 100%;
-            border-collapse: collapse;
-            border: 1px solid #e2e8f0;
+            padding: 9px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 13.5px;
+            color: #1e293b;
+            background: #ffffff;
         }
+        .btn {
+            padding: 9px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-primary { background-color: #0ea5e9; color: #ffffff; }
+        .btn-primary:hover { background-color: #0284c7; }
+        .btn-approve { background-color: #10b981; color: #ffffff; padding: 6px 12px; font-size: 12px; }
+        .btn-approve:hover { background-color: #059669; }
+        .btn-approve:disabled { background-color: #94a3b8; cursor: not-allowed; }
+        .btn-delete { background-color: #ef4444; color: #ffffff; padding: 6px 10px; font-size: 12px; margin-left: 4px; }
+        .btn-delete:hover { background-color: #dc2626; }
+
+        /* Detail & Rencana Table */
+        .detail-table { width: 100%; border-collapse: collapse; border: 1px solid #e2e8f0; margin-bottom: 16px; }
         .detail-table th {
             background-color: #f1f5f9;
             color: #475569;
@@ -125,23 +124,10 @@
             border-bottom: 2px solid #cbd5e1;
             letter-spacing: 0.5px;
         }
-        .detail-table td {
-            padding: 12px 16px;
-            border-bottom: 1px solid #e2e8f0;
-            font-size: 14px;
-        }
-        .badge-cuti {
-            background-color: #e0f2fe;
-            color: #0369a1;
-            padding: 4px 12px;
-            border-radius: 12px;
-            font-size: 12px;
-            font-weight: 600;
-            display: inline-block;
-        }
+        .detail-table td { padding: 12px 16px; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
+        .badge-cuti { background-color: #e0f2fe; color: #0369a1; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 600; display: inline-block; }
         .text-center { text-align: center; }
         .text-right { text-align: right; }
-        
         #loading { text-align: center; padding: 30px; color: #64748b; font-size: 14px; }
     </style>
 </head>
@@ -160,10 +146,8 @@
         <div id="loading">Memuat data dari Google Sheets...</div>
 
         <div id="content" style="display: none;">
-            <!-- Judul Ringkasan bergaya Gambar 2 -->
+            <!-- RINGKASAN -->
             <div class="section-header">Ringkasan Cuti Kontrak 2026</div>
-
-            <!-- Tabel Ringkasan (Pengganti 3 Kotak Sebelumnya) -->
             <table class="summary-table">
                 <tr>
                     <td class="label-cell">Jatah Cuti Awal</td>
@@ -175,15 +159,46 @@
                     <td class="label-cell">Sisa Cuti Terakhir</td>
                     <td class="value-cell highlight-blue" id="stat-sisa">12 Hari</td>
                     <td class="label-cell">Status Kontrak</td>
-                    <td class="value-cell">
-                        <span class="badge-status">Berjalan</span>
-                    </td>
+                    <td class="value-cell"><span class="badge-status">Berjalan</span></td>
                 </tr>
             </table>
 
-            <div class="sub-header">Detail Pengambilan Cuti</div>
+            <!-- FORM RENCANA PENGAJUAN CUTI -->
+            <div class="section-header">Rencana Pengajuan Cuti</div>
+            <div class="form-box">
+                <form id="form-rencana" class="form-grid">
+                    <div class="form-group">
+                        <label>Jumlah Hari</label>
+                        <input type="number" id="input-hari" min="1" max="12" value="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Tanggal Cuti</label>
+                        <input type="text" id="input-tanggal" placeholder="Contoh: 24-Des-2026" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Jenis / Alasan Cuti</label>
+                        <input type="text" id="input-alasan" placeholder="Contoh: Cuti Tahunan (Acara Keluarga)" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">+ Tambah Rencana</button>
+                </form>
+            </div>
 
-            <!-- Tabel Detail -->
+            <!-- TABEL ANTREAN RENCANA CUTI -->
+            <table class="detail-table" id="tabel-rencana-wrapper" style="display: none;">
+                <thead>
+                    <tr>
+                        <th class="text-center" style="width: 8%;">NO</th>
+                        <th style="width: 22%;">TANGGAL</th>
+                        <th style="width: 32%;">ALASAN / JENIS</th>
+                        <th class="text-center" style="width: 13%;">HARI</th>
+                        <th class="text-center" style="width: 25%;">AKSI APPROVAL</th>
+                    </tr>
+                </thead>
+                <tbody id="rencana-body"></tbody>
+            </table>
+
+            <!-- DETAIL REALISASI CUTI DARI GSHEET -->
+            <div class="section-header">Detail Pengambilan Cuti (Tercatat di GSheet)</div>
             <table class="detail-table">
                 <thead>
                     <tr>
@@ -194,73 +209,61 @@
                         <th class="text-right" style="width: 16%;">SISA CUTI</th>
                     </tr>
                 </thead>
-                <tbody id="table-body">
-                </tbody>
+                <tbody id="table-body"></tbody>
             </table>
         </div>
     </div>
 </div>
 
 <script>
+    // URL CSV Publik Google Sheets (Membaca Data)
     const csvUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSGf1Cdj94vgGL4oUaXQ23ti-oSwbZXLUqX3fKBDGba6ZDDytiB8qayIdO6GBLAWdWogYY6ytg2PfBC/pub?gid=681195845&single=true&output=csv';
 
-    fetch(csvUrl)
-        .then(response => {
-            if (!response.ok) throw new Error('Gagal mengambil CSV');
-            return response.text();
-        })
-        .then(csvText => {
-            const lines = csvText.split('\n');
-            const tableBody = document.getElementById('table-body');
-            tableBody.innerHTML = '';
+    // URL Web App Google Apps Script (Menulis Data saat Approve)
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxASBl-8qNAmh6YXFc4SNqWzyoF1u1VG68AftsZSrAUk8wBKBQVR_6FVkcR3ZmHsUz2lg/exec';
 
-            let isKontrak2026 = false;
-            let totalDiambil = 0;
-            let sisaTerakhir = 12;
-            let no = 1;
+    // Penyimpanan sementara rencana cuti di browser
+    let daftarRencana = JSON.parse(localStorage.getItem('rencana_cuti_dedi')) || [];
 
-            lines.forEach(line => {
-                const cols = line.split(',').map(col => col.trim().replace(/^"|"$/g, ''));
-                const rowText = line.toUpperCase();
+    // Fungsi Muat Data Realisasi dari Google Sheets
+    function loadGoogleSheetData() {
+        fetch(csvUrl + '&t=' + new Date().getTime())
+            .then(response => {
+                if (!response.ok) throw new Error('Gagal mengambil CSV');
+                return response.text();
+            })
+            .then(csvText => {
+                const lines = csvText.split('\n');
+                const tableBody = document.getElementById('table-body');
+                tableBody.innerHTML = '';
 
-                if (rowText.includes('KONTRAK 2026')) {
-                    isKontrak2026 = true;
-                    return;
-                }
+                let isKontrak2026 = false;
+                let totalDiambil = 0;
+                let sisaTerakhir = 12;
+                let no = 1;
 
-                if (isKontrak2026 && cols.length >= 4) {
-                    const tgl = cols[1] || '';
-                    const jenis = cols[2] || '';
-                    const jumlah = parseInt(cols[3], 10);
-                    const sisa = parseInt(cols[4], 10);
+                lines.forEach(line => {
+                    const cols = line.split(',').map(col => col.trim().replace(/^"|"$/g, ''));
+                    const rowText = line.toUpperCase();
 
-                    if (tgl && jenis && !isNaN(jumlah) && jenis !== 'CUTI' && jenis !== 'JATAH CUTI') {
-                        totalDiambil += jumlah;
-                        if (!isNaN(sisa)) sisaTerakhir = sisa;
-
-                        const tr = document.createElement('tr');
-                        tr.innerHTML = `
-                            <td class="text-center">${no++}</td>
-                            <td>${tgl}</td>
-                            <td class="text-center"><span class="badge-cuti">${jenis}</span></td>
-                            <td class="text-right">${jumlah} hari</td>
-                            <td class="text-right">${!isNaN(sisa) ? sisa : '-'} hari</td>
-                        `;
-                        tableBody.appendChild(tr);
+                    if (rowText.includes('KONTRAK 2026')) {
+                        isKontrak2026 = true;
+                        return;
                     }
-                }
-            });
 
-            document.getElementById('stat-diambil').innerText = `${totalDiambil} Hari`;
-            document.getElementById('stat-sisa').innerText = `${sisaTerakhir} Hari`;
-            document.getElementById('loading').style.display = 'none';
-            document.getElementById('content').style.display = 'block';
-        })
-        .catch(err => {
-            document.getElementById('loading').innerText = 'Gagal memuat data dari Google Sheets.';
-            console.error(err);
-        });
-</script>
+                    if (isKontrak2026 && cols.length >= 4) {
+                        const tgl = cols[1] || '';
+                        const jenis = cols[2] || '';
+                        const jumlah = parseInt(cols[3], 10);
+                        const sisa = parseInt(cols[4], 10);
 
-</body>
-</html>
+                        if (tgl && jenis && !isNaN(jumlah) && jenis !== 'CUTI' && jenis !== 'JATAH CUTI') {
+                            totalDiambil += jumlah;
+                            if (!isNaN(sisa)) sisaTerakhir = sisa;
+
+                            const tr = document.createElement('tr');
+                            tr.innerHTML = `
+                                <td class="text-center">${no++}</td>
+                                <td>${tgl}</td>
+                                <td class="text-center"><span class="badge-cuti">${jenis}</span></td>
+                                <td class="text-right">${jumlah} hari
