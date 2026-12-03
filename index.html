@@ -216,54 +216,164 @@
 </div>
 
 <script>
-    // URL CSV Publik Google Sheets (Membaca Data)
     const csvUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSGf1Cdj94vgGL4oUaXQ23ti-oSwbZXLUqX3fKBDGba6ZDDytiB8qayIdO6GBLAWdWogYY6ytg2PfBC/pub?gid=681195845&single=true&output=csv';
-
-    // URL Web App Google Apps Script (Menulis Data saat Approve)
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxASBl-8qNAmh6YXFc4SNqWzyoF1u1VG68AftsZSrAUk8wBKBQVR_6FVkcR3ZmHsUz2lg/exec';
 
-    // Penyimpanan sementara rencana cuti di browser
     let daftarRencana = JSON.parse(localStorage.getItem('rencana_cuti_dedi')) || [];
 
-    // Fungsi Muat Data Realisasi dari Google Sheets
+    function prosesDataRows(rowsArray) {
+        const tableBody = document.getElementById('table-body');
+        tableBody.innerHTML = '';
+
+        let isKontrak2026 = false;
+        let totalDiambil = 0;
+        let sisaTerakhir = 12;
+        let no = 1;
+
+        rowsArray.forEach(cols => {
+            const rowText = cols.join(' ').toUpperCase();
+            if (rowText.includes('KONTRAK 2026')) {
+                isKontrak2026 = true;
+                return;
+            }
+
+            if (isKontrak2026 && cols.length >= 4) {
+                const tgl = (cols[1] || '').trim();
+                const jenis = (cols[2] || '').trim();
+                const jumlah = parseInt(cols[3], 10);
+                const sisa = parseInt(cols[4], 10);
+
+                if (tgl && jenis && !isNaN(jumlah) && jenis !== 'CUTI' && jenis !== 'JATAH CUTI') {
+                    totalDiambil += jumlah;
+                    if (!isNaN(sisa)) sisaTerakhir = sisa;
+
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td class="text-center">${no++}</td>
+                        <td>${tgl}</td>
+                        <td class="text-center"><span class="badge-cuti">${jenis}</span></td>
+                        <td class="text-right">${jumlah} hari</td>
+                        <td class="text-right">${!isNaN(sisa) ? sisa : '-'} hari</td>
+                    `;
+                    tableBody.appendChild(tr);
+                }
+            }
+        });
+
+        document.getElementById('stat-diambil').innerText = `${totalDiambil} Hari`;
+        document.getElementById('stat-sisa').innerText = `${sisaTerakhir} Hari`;
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('content').style.display = 'block';
+    }
+
     function loadGoogleSheetData() {
-        fetch(csvUrl + '&t=' + new Date().getTime())
-            .then(response => {
-                if (!response.ok) throw new Error('Gagal mengambil CSV');
-                return response.text();
+        fetch(APPS_SCRIPT_URL)
+            .then(res => {
+                if (!res.ok) throw new Error('Apps Script belum merespon JSON');
+                return res.json();
             })
-            .then(csvText => {
-                const lines = csvText.split('\n');
-                const tableBody = document.getElementById('table-body');
-                tableBody.innerHTML = '';
+            .then(rowsArray => {
+                prosesDataRows(rowsArray);
+            })
+            .catch(() => {
+                fetch(csvUrl)
+                    .then(res => {
+                        if (!res.ok) throw new Error('Gagal mengambil CSV');
+                        return res.text();
+                    })
+                    .then(csvText => {
+                        const rowsArray = csvText.split('\n').map(line =>
+                            line.split(',').map(col => col.trim().replace(/^"|"$/g, ''))
+                        );
+                        prosesDataRows(rowsArray);
+                    })
+                    .catch(err => {
+                        document.getElementById('loading').innerText = 'Gagal memuat data dari Google Sheets. Pastikan koneksi internet aktif.';
+                        console.error(err);
+                    });
+            });
+    }
 
-                let isKontrak2026 = false;
-                let totalDiambil = 0;
-                let sisaTerakhir = 12;
-                let no = 1;
+    function renderRencana() {
+        const wrapper = document.getElementById('tabel-rencana-wrapper');
+        const tbody = document.getElementById('rencana-body');
+        tbody.innerHTML = '';
 
-                lines.forEach(line => {
-                    const cols = line.split(',').map(col => col.trim().replace(/^"|"$/g, ''));
-                    const rowText = line.toUpperCase();
+        if (daftarRencana.length === 0) {
+            wrapper.style.display = 'none';
+            return;
+        }
 
-                    if (rowText.includes('KONTRAK 2026')) {
-                        isKontrak2026 = true;
-                        return;
-                    }
+        wrapper.style.display = 'table';
+        daftarRencana.forEach((item, index) => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td class="text-center">${index + 1}</td>
+                <td><strong>${item.tanggal}</strong></td>
+                <td>${item.alasan}</td>
+                <td class="text-center">${item.jumlah} hari</td>
+                <td class="text-center">
+                    <button class="btn btn-approve" id="btn-app-${index}" onclick="approveCuti(${index})">✓ Approve</button>
+                    <button class="btn btn-delete" onclick="hapusRencana(${index})" title="Batal/Hapus">✕</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
 
-                    if (isKontrak2026 && cols.length >= 4) {
-                        const tgl = cols[1] || '';
-                        const jenis = cols[2] || '';
-                        const jumlah = parseInt(cols[3], 10);
-                        const sisa = parseInt(cols[4], 10);
+    document.getElementById('form-rencana').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const jumlah = document.getElementById('input-hari').value;
+        const tanggal = document.getElementById('input-tanggal').value.trim();
+        const alasan = document.getElementById('input-alasan').value.trim();
 
-                        if (tgl && jenis && !isNaN(jumlah) && jenis !== 'CUTI' && jenis !== 'JATAH CUTI') {
-                            totalDiambil += jumlah;
-                            if (!isNaN(sisa)) sisaTerakhir = sisa;
+        daftarRencana.push({ jumlah, tanggal, alasan });
+        localStorage.setItem('rencana_cuti_dedi', JSON.stringify(daftarRencana));
+        
+        this.reset();
+        document.getElementById('input-hari').value = 1;
+        renderRencana();
+    });
 
-                            const tr = document.createElement('tr');
-                            tr.innerHTML = `
-                                <td class="text-center">${no++}</td>
-                                <td>${tgl}</td>
-                                <td class="text-center"><span class="badge-cuti">${jenis}</span></td>
-                                <td class="text-right">${jumlah} hari
+    function hapusRencana(index) {
+        daftarRencana.splice(index, 1);
+        localStorage.setItem('rencana_cuti_dedi', JSON.stringify(daftarRencana));
+        renderRencana();
+    }
+
+    function approveCuti(index) {
+        const item = daftarRencana[index];
+        const btn = document.getElementById(`btn-app-${index}`);
+        btn.disabled = true;
+        btn.innerText = 'Menyimpan...';
+
+        fetch(APPS_SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+                action: 'approve',
+                tanggal: item.tanggal,
+                alasan: item.alasan,
+                jumlah: item.jumlah
+            })
+        })
+        .then(() => {
+            alert(`Pengajuan cuti tanggal ${item.tanggal} berhasil di-approve dan dikirim ke Google Sheets!`);
+            hapusRencana(index);
+            setTimeout(loadGoogleSheetData, 1500);
+        })
+        .catch(err => {
+            alert('Terjadi kesalahan saat mengirim data ke Google Sheets.');
+            btn.disabled = false;
+            btn.innerText = '✓ Approve';
+            console.error(err);
+        });
+    }
+
+    renderRencana();
+    loadGoogleSheetData();
+</script>
+
+</body>
+</html>
